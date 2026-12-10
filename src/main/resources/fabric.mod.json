@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "gros",
+  "version": "1.0.0",
+  "name": "Грос",
+  "environment": "client",
+  "entrypoints": { "client": ["gros.Gros"] },
+  "depends": { "minecraft": "1.21.4", "fabric-api": "*" }
+}
