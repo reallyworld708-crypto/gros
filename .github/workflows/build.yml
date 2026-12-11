@@ -5,6 +5,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: sort files
+        run: |
+          mkdir -p src/main/java/gros/mixin src/main/resources/assets/gros
+          mv -f HeldItemRendererMixin.java src/main/java/gros/mixin/
+          mv -f *.java src/main/java/gros/
+          mv -f fabric.mod.json gros.mixins.json src/main/resources/
+          mv -f white.png src/main/resources/assets/gros/
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
       - uses: gradle/actions/setup-gradle@v4
