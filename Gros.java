@@ -17,12 +17,15 @@ import net.minecraft.particle.ParticleTypes;
 import net.minecraft.util.ActionResult;
 import net.minecraft.client.option.CloudRenderMode;
 import net.minecraft.client.option.GameOptions;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
+import net.fabricmc.fabric.api.client.message.v1.ClientSendMessageEvents;
 import org.lwjgl.glfw.GLFW;
 
 public class Gros implements ClientModInitializer {
     static boolean wings = true, backpack = true, mask = true, cape = false, bright = false;
     static boolean fps = false, coords = false;
     static boolean hits = false, streamer = false, sprint = false, respawn = false;
+    static boolean friends = true, points = true;
 
     private static KeyBinding key(String name, int code) {
         return KeyBindingHelper.registerKeyBinding(new KeyBinding(name, InputUtil.Type.KEYSYM, code, "Gros"));
@@ -58,6 +61,12 @@ public class Gros implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        Config.load();
+        ClientSendMessageEvents.ALLOW_CHAT.register(message -> !Commands.handle(message));
+        ClientLifecycleEvents.CLIENT_STOPPING.register(client -> Config.save());
+        KeyBinding friend = key("Add friend", GLFW.GLFW_KEY_Y);
+        KeyBinding event = key("Save event point", GLFW.GLFW_KEY_U);
+        KeyBinding mine = key("Save mine point", GLFW.GLFW_KEY_I);
         KeyBinding w = key("Wings", GLFW.GLFW_KEY_H);
         KeyBinding b = key("Backpack", GLFW.GLFW_KEY_J);
         KeyBinding m = key("Mask", GLFW.GLFW_KEY_K);
@@ -71,6 +80,9 @@ public class Gros implements ClientModInitializer {
             while (b.wasPressed()) backpack = !backpack;
             while (m.wasPressed()) mask = !mask;
             while (c.wasPressed()) cape = !cape;
+            while (friend.wasPressed()) Extras.toggleFriend(client);
+            while (event.wasPressed()) Extras.setPoint(client, "Event");
+            while (mine.wasPressed()) Extras.setPoint(client, "Mine");
             while (f.wasPressed()) toggleBright();
             while (menu.wasPressed()) client.setScreen(new Menu());
             if (client.player != null) {
@@ -90,6 +102,7 @@ public class Gros implements ClientModInitializer {
         HudRenderCallback.EVENT.register((context, tickCounter) -> {
             MinecraftClient mc = MinecraftClient.getInstance();
             if (mc.player == null || mc.options.hudHidden) return;
+            Extras.draw(mc, context);
             if (fps) context.drawTextWithShadow(mc.textRenderer, "FPS: " + mc.getCurrentFps(), 4, 4, 0xFFFFFFFF);
             if (coords && !streamer) context.drawTextWithShadow(mc.textRenderer, "XYZ: " + mc.player.getBlockX() + " " + mc.player.getBlockY() + " " + mc.player.getBlockZ(), 4, 16, 0xFFFFFFFF);
         });

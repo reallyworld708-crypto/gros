@@ -25,7 +25,9 @@ public class Menu extends Screen {
         List.of(
             new Option("FPS", () -> Gros.fps, () -> Gros.fps = !Gros.fps),
             new Option("Coordinates", () -> Gros.coords, () -> Gros.coords = !Gros.coords),
-            new Option("Streamer Mode", () -> Gros.streamer, () -> Gros.streamer = !Gros.streamer)),
+            new Option("Streamer Mode", () -> Gros.streamer, () -> Gros.streamer = !Gros.streamer),
+            new Option("Friends", () -> Gros.friends, () -> Gros.friends = !Gros.friends),
+            new Option("Event/Mine", () -> Gros.points, () -> Gros.points = !Gros.points)),
         List.of(
             new Option("Auto Sprint", () -> Gros.sprint, () -> Gros.sprint = !Gros.sprint),
             new Option("Auto Respawn", () -> Gros.respawn, () -> Gros.respawn = !Gros.respawn),
@@ -98,6 +100,11 @@ public class Menu extends Screen {
             return true;
         }
         return super.keyPressed(keyCode, scanCode, modifiers);
+    }
+
+    @Override
+    public void removed() {
+        Config.save();
     }
 
     @Override
