@@ -11,14 +11,43 @@ import net.minecraft.client.render.entity.PlayerEntityRenderer;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
+import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
+import net.minecraft.client.gui.screen.DeathScreen;
+import net.minecraft.particle.ParticleTypes;
+import net.minecraft.util.ActionResult;
+import net.minecraft.client.option.CloudRenderMode;
+import net.minecraft.client.option.GameOptions;
 import org.lwjgl.glfw.GLFW;
 
 public class Gros implements ClientModInitializer {
     static boolean wings = true, backpack = true, mask = true, cape = false, bright = false;
     static boolean fps = false, coords = false;
+    static boolean hits = false, streamer = false, sprint = false, respawn = false;
 
     private static KeyBinding key(String name, int code) {
-        return KeyBindingHelper.registerKeyBinding(new KeyBinding(name, InputUtil.Type.KEYSYM, code, "Грос"));
+        return KeyBindingHelper.registerKeyBinding(new KeyBinding(name, InputUtil.Type.KEYSYM, code, "Gros"));
+    }
+
+    static boolean boost = false;
+    private static CloudRenderMode oldClouds;
+    private static boolean oldShadows;
+    private static int oldView, oldSimulation, oldBlend;
+
+    static void toggleBoost() {
+        boost = !boost;
+        GameOptions o = MinecraftClient.getInstance().options;
+        if (boost) {
+            oldClouds = o.getCloudRenderMode().getValue();
+            oldShadows = o.getEntityShadows().getValue();
+            oldView = o.getViewDistance().getValue();
+            oldSimulation = o.getSimulationDistance().getValue();
+            oldBlend = o.getBiomeBlendRadius().getValue();
+        }
+        o.getCloudRenderMode().setValue(boost ? CloudRenderMode.OFF : oldClouds);
+        o.getEntityShadows().setValue(boost ? false : oldShadows);
+        o.getViewDistance().setValue(boost ? Math.min(oldView, 8) : oldView);
+        o.getSimulationDistance().setValue(boost ? Math.min(oldSimulation, 5) : oldSimulation);
+        o.getBiomeBlendRadius().setValue(boost ? 0 : oldBlend);
     }
 
     static void toggleBright() {
@@ -29,13 +58,13 @@ public class Gros implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        KeyBinding w = key("Крила", GLFW.GLFW_KEY_H);
-        KeyBinding b = key("Рюкзак", GLFW.GLFW_KEY_J);
-        KeyBinding m = key("Маска", GLFW.GLFW_KEY_K);
-        KeyBinding c = key("Плащ", GLFW.GLFW_KEY_N);
+        KeyBinding w = key("Wings", GLFW.GLFW_KEY_H);
+        KeyBinding b = key("Backpack", GLFW.GLFW_KEY_J);
+        KeyBinding m = key("Mask", GLFW.GLFW_KEY_K);
+        KeyBinding c = key("Cape", GLFW.GLFW_KEY_N);
         KeyBinding f = key("Fullbright", GLFW.GLFW_KEY_G);
 
-        KeyBinding menu = key("Меню", GLFW.GLFW_KEY_RIGHT_SHIFT);
+        KeyBinding menu = key("Menu", GLFW.GLFW_KEY_RIGHT_SHIFT);
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (w.wasPressed()) wings = !wings;
@@ -44,6 +73,15 @@ public class Gros implements ClientModInitializer {
             while (c.wasPressed()) cape = !cape;
             while (f.wasPressed()) toggleBright();
             while (menu.wasPressed()) client.setScreen(new Menu());
+            if (client.player != null) {
+                if (sprint && client.options.forwardKey.isPressed() && !client.player.horizontalCollision
+                        && !client.player.isSneaking() && !client.player.isUsingItem()
+                        && client.player.getHungerManager().getFoodLevel() > 6) client.player.setSprinting(true);
+                if (respawn && client.currentScreen instanceof DeathScreen) {
+                    client.player.requestRespawn();
+                    client.setScreen(null);
+                }
+            }
             if (bright && client.player != null) {
                 client.player.addStatusEffect(new StatusEffectInstance(StatusEffects.NIGHT_VISION, 400, 0, false, false, false));
             }
@@ -53,7 +91,17 @@ public class Gros implements ClientModInitializer {
             MinecraftClient mc = MinecraftClient.getInstance();
             if (mc.player == null || mc.options.hudHidden) return;
             if (fps) context.drawTextWithShadow(mc.textRenderer, "FPS: " + mc.getCurrentFps(), 4, 4, 0xFFFFFFFF);
-            if (coords) context.drawTextWithShadow(mc.textRenderer, "XYZ: " + mc.player.getBlockX() + " " + mc.player.getBlockY() + " " + mc.player.getBlockZ(), 4, 16, 0xFFFFFFFF);
+            if (coords && !streamer) context.drawTextWithShadow(mc.textRenderer, "XYZ: " + mc.player.getBlockX() + " " + mc.player.getBlockY() + " " + mc.player.getBlockZ(), 4, 16, 0xFFFFFFFF);
+        });
+
+        AttackEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
+            if (hits && world.isClient) {
+                for (int i = 0; i < 12; i++) {
+                    world.addParticle(ParticleTypes.END_ROD, entity.getX(), entity.getBodyY(0.6), entity.getZ(),
+                            (Math.random() - 0.5) * 0.3, Math.random() * 0.2, (Math.random() - 0.5) * 0.3);
+                }
+            }
+            return ActionResult.PASS;
         });
 
         LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {

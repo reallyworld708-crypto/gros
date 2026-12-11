@@ -10,23 +10,29 @@ import org.lwjgl.glfw.GLFW;
 public class Menu extends Screen {
     private record Option(String name, BooleanSupplier on, Runnable toggle) {}
 
-    private static final String[] TABS = {"Visuals", "HUD", "Utilities"};
+    private static final String[] TABS = {"Cosmetics", "Visuals", "HUD", "Utilities"};
     private static int tab = 0;
 
     private final List<List<Option>> pages = List.of(
         List.of(
-            new Option("Крила", () -> Gros.wings, () -> Gros.wings = !Gros.wings),
-            new Option("Рюкзак", () -> Gros.backpack, () -> Gros.backpack = !Gros.backpack),
-            new Option("Маска", () -> Gros.mask, () -> Gros.mask = !Gros.mask),
-            new Option("Плащ", () -> Gros.cape, () -> Gros.cape = !Gros.cape)),
+            new Option("Mask", () -> Gros.mask, () -> Gros.mask = !Gros.mask),
+            new Option("Wings", () -> Gros.wings, () -> Gros.wings = !Gros.wings),
+            new Option("Backpack", () -> Gros.backpack, () -> Gros.backpack = !Gros.backpack),
+            new Option("Cape", () -> Gros.cape, () -> Gros.cape = !Gros.cape)),
+        List.of(
+            new Option("Fullbright", () -> Gros.bright, Gros::toggleBright),
+            new Option("Hit Particles", () -> Gros.hits, () -> Gros.hits = !Gros.hits)),
         List.of(
             new Option("FPS", () -> Gros.fps, () -> Gros.fps = !Gros.fps),
-            new Option("Координати", () -> Gros.coords, () -> Gros.coords = !Gros.coords)),
+            new Option("Coordinates", () -> Gros.coords, () -> Gros.coords = !Gros.coords),
+            new Option("Streamer Mode", () -> Gros.streamer, () -> Gros.streamer = !Gros.streamer)),
         List.of(
-            new Option("Fullbright", () -> Gros.bright, Gros::toggleBright)));
+            new Option("Auto Sprint", () -> Gros.sprint, () -> Gros.sprint = !Gros.sprint),
+            new Option("Auto Respawn", () -> Gros.respawn, () -> Gros.respawn = !Gros.respawn),
+            new Option("FPS Boost", () -> Gros.boost, Gros::toggleBoost)));
 
     public Menu() {
-        super(Text.literal("Грос"));
+        super(Text.literal("Gros"));
     }
 
     private int left() { return width / 2 - 150; }
@@ -39,10 +45,10 @@ public class Menu extends Screen {
         super.render(context, mouseX, mouseY, delta);
         int x = left(), y = top();
         context.fill(x, y, x + 300, y + 160, 0xF20B0B0D);
-        context.drawText(textRenderer, "Грос", x + 10, y + 11, 0xFFFFFFFF, false);
+        context.drawText(textRenderer, "Gros", x + 10, y + 11, 0xFFFFFFFF, false);
 
         for (int t = 0; t < TABS.length; t++) {
-            int tx = x + 60 + t * 62;
+            int tx = x + 40 + t * 64;
             if (t == tab) context.fill(tx, y + 6, tx + 58, y + 22, 0xFF2A2A30);
             context.drawText(textRenderer, TABS[t], tx + 8, y + 10, t == tab ? 0xFFFFFFFF : 0xFF77777F, false);
         }
@@ -64,7 +70,7 @@ public class Menu extends Screen {
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button == 0) {
             for (int t = 0; t < TABS.length; t++) {
-                int tx = left() + 60 + t * 62;
+                int tx = left() + 40 + t * 64;
                 if (inside(mouseX, mouseY, tx, top() + 6, 58, 16)) {
                     tab = t;
                     return true;
