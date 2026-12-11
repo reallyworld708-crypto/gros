@@ -13,6 +13,18 @@ public class Config {
     static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("gros.properties");
     static final Properties data = new Properties();
 
+    static float f(String key, float def) {
+        try {
+            return Float.parseFloat(data.getProperty(key, String.valueOf(def)));
+        } catch (NumberFormatException e) {
+            return def;
+        }
+    }
+
+    static void setF(String key, float value) {
+        data.setProperty(key, String.valueOf(value));
+    }
+
     static boolean get(String key, boolean def) {
         return Boolean.parseBoolean(data.getProperty(key, String.valueOf(def)));
     }
@@ -38,13 +50,17 @@ public class Config {
         Gros.pickup = get("pickup", true);
         Gros.jumpCircles = get("jumpCircles", false);
         Gros.trails = get("trails", false);
+        Gros.aura = get("aura", false);
+        Gros.watermark = get("watermark", true);
+        Gros.hitMarker = get("hitMarker", true);
+        Gros.zoom = get("zoom", true);
     }
 
     static void save() {
         boolean[] v = {Gros.bright, Gros.fps, Gros.coords,
-                Gros.hits, Gros.streamer, Gros.sprint, Gros.respawn, Gros.friends, Gros.points, Gros.viewmodel, Gros.pickup, Gros.jumpCircles, Gros.trails};
+                Gros.hits, Gros.streamer, Gros.sprint, Gros.respawn, Gros.friends, Gros.points, Gros.viewmodel, Gros.pickup, Gros.jumpCircles, Gros.trails, Gros.aura, Gros.watermark, Gros.hitMarker, Gros.zoom};
         String[] k = {"bright", "fps", "coords",
-                "hits", "streamer", "sprint", "respawn", "friends", "points", "viewmodel", "pickup", "jumpCircles", "trails"};
+                "hits", "streamer", "sprint", "respawn", "friends", "points", "viewmodel", "pickup", "jumpCircles", "trails", "aura", "watermark", "hitMarker", "zoom"};
         for (int i = 0; i < k.length; i++) data.setProperty(k[i], String.valueOf(v[i]));
         try (Writer out = Files.newBufferedWriter(FILE, StandardCharsets.UTF_8)) {
             data.store(out, "Gros");

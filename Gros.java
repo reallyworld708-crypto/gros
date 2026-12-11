@@ -26,6 +26,8 @@ public class Gros implements ClientModInitializer {
     static boolean friends = true, points = true;
     static boolean viewmodel = false, hitboxes = false, pickup = true;
     static boolean timeDay = false, jumpCircles = false, trails = false;
+    static boolean aura = false, watermark = true, hitMarker = true, zoom = true;
+    static long hitTime = 0;
     private static boolean wasGround = true;
 
     static void toggleTime() {
@@ -80,13 +82,15 @@ public class Gros implements ClientModInitializer {
         KeyBinding event = key("Save event point", GLFW.GLFW_KEY_U);
         KeyBinding mine = key("Save mine point", GLFW.GLFW_KEY_I);
         KeyBinding f = key("Fullbright", GLFW.GLFW_KEY_G);
+        KeyBinding zoomKey = key("Zoom", GLFW.GLFW_KEY_V);
 
         KeyBinding menu = key("Menu", GLFW.GLFW_KEY_RIGHT_SHIFT);
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             Extras.trackPickups(client);
+            Extras.effects(client, zoomKey.isPressed());
             if (client.world != null && client.player != null) {
-                if (timeDay) client.world.setTime(client.world.getTime(), 6000L, false);
+                if (timeDay) client.world.setTime(client.world.getTime(), (long) Config.f("timeValue", 6000f), false);
                 var p = client.player;
                 if (jumpCircles && wasGround && !p.isOnGround() && p.getVelocity().y > 0) {
                     for (int i = 0; i < 24; i++) {
@@ -123,11 +127,13 @@ public class Gros implements ClientModInitializer {
             if (mc.player == null || mc.options.hudHidden) return;
             Extras.draw(mc, context);
             Extras.drawPickups(mc, context);
+            Extras.drawVisuals(mc, context);
             if (fps) context.drawTextWithShadow(mc.textRenderer, "FPS: " + mc.getCurrentFps(), 4, 4, 0xFFFFFFFF);
             if (coords && !streamer) context.drawTextWithShadow(mc.textRenderer, "XYZ: " + mc.player.getBlockX() + " " + mc.player.getBlockY() + " " + mc.player.getBlockZ(), 4, 16, 0xFFFFFFFF);
         });
 
         AttackEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
+            if (world.isClient) hitTime = System.currentTimeMillis();
             if (hits && world.isClient) {
                 for (int i = 0; i < 12; i++) {
                     world.addParticle(ParticleTypes.END_ROD, entity.getX(), entity.getBodyY(0.6), entity.getZ(),

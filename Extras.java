@@ -76,6 +76,56 @@ public class Extras {
         }
     }
 
+    private static int oldFov = -1;
+
+    static void effects(MinecraftClient mc, boolean zoomHeld) {
+        if (mc.player == null || mc.world == null) return;
+        var fov = mc.options.getFov();
+        if (Gros.zoom && zoomHeld) {
+            if (oldFov < 0) oldFov = fov.getValue();
+            fov.setValue((int) Config.f("zoomFov", 30f));
+        } else if (oldFov >= 0) {
+            fov.setValue(oldFov);
+            oldFov = -1;
+        }
+        if (Gros.aura) {
+            double t = System.currentTimeMillis() / 400.0;
+            for (int i = 0; i < 3; i++) {
+                double a = t + i * Math.PI * 2 / 3;
+                double y = mc.player.getY() + 1.0 + Math.sin(t * 0.7 + i) * 0.8;
+                var type = i == 1 ? net.minecraft.particle.ParticleTypes.SOUL_FIRE_FLAME : net.minecraft.particle.ParticleTypes.END_ROD;
+                mc.world.addParticle(type, mc.player.getX() + Math.cos(a) * 0.9, y, mc.player.getZ() + Math.sin(a) * 0.9, 0, 0, 0);
+            }
+        }
+    }
+
+    static void drawVisuals(MinecraftClient mc, DrawContext context) {
+        if (mc.player == null || mc.options.hudHidden) return;
+        float time = System.currentTimeMillis() / 1000f;
+        if (Gros.watermark) {
+            String word = "GROS";
+            int x = mc.getWindow().getScaledWidth() - 6 - mc.textRenderer.getWidth(word) - 2;
+            for (int i = 0; i < word.length(); i++) {
+                String ch = word.substring(i, i + 1);
+                int color = 0xFF000000 | net.minecraft.util.math.MathHelper.hsvToRgb(((time * 0.3f) + i * 0.12f) % 1f, 0.6f, 1f);
+                context.drawTextWithShadow(mc.textRenderer, ch, x, 6, color);
+                x += mc.textRenderer.getWidth(ch) + 1;
+            }
+        }
+        long since = System.currentTimeMillis() - Gros.hitTime;
+        if (Gros.hitMarker && since < 250) {
+            int cx = mc.getWindow().getScaledWidth() / 2, cy = mc.getWindow().getScaledHeight() / 2;
+            int alpha = (int) (255 * (1f - since / 250f));
+            int color = (alpha << 24) | 0xFFFFFF;
+            for (int i = 3; i <= 8; i++) {
+                context.fill(cx + i, cy + i, cx + i + 1, cy + i + 1, color);
+                context.fill(cx - i, cy + i, cx - i + 1, cy + i + 1, color);
+                context.fill(cx + i, cy - i, cx + i + 1, cy - i + 1, color);
+                context.fill(cx - i, cy - i, cx - i + 1, cy - i + 1, color);
+            }
+        }
+    }
+
     static void draw(MinecraftClient mc, DrawContext context) {
         int y = 28;
         if (Gros.points && !Gros.streamer) {
