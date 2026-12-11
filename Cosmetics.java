@@ -31,6 +31,21 @@ public class Cosmetics extends FeatureRenderer<PlayerEntityRenderState, PlayerEn
         if (state.invisible) return;
         VertexConsumer vc = consumers.getBuffer(RenderLayer.getEntityCutoutNoCull(WHITE));
 
+        if (Gros.pet) {
+            // кубик-улюбленець біля ніг: підстрибує, коли ти йдеш
+            float hop = (float) Math.abs(Math.sin(limbAngle * 0.6f)) * Math.min(limbDistance, 1f) * 4f;
+            matrices.push();
+            matrices.translate(12f / 16f, (24f - hop) / 16f, 8f / 16f);
+            draw(box(-3, -7, -3, 6, 5, 6), matrices, vc, light, 0xFF222226);
+            draw(box(-3, -9, -3, 2, 2, 2), matrices, vc, light, 0xFF222226);
+            draw(box(1, -9, -3, 2, 2, 2), matrices, vc, light, 0xFF222226);
+            draw(box(-2, -6, -3.2f, 1, 1, 0.2f), matrices, vc, light, 0xFF00E6DC);
+            draw(box(1, -6, -3.2f, 1, 1, 0.2f), matrices, vc, light, 0xFF00E6DC);
+            draw(box(-3, -2, -2, 2, 2, 2), matrices, vc, light, 0xFF6E3CC8);
+            draw(box(1, -2, -2, 2, 2, 2), matrices, vc, light, 0xFF6E3CC8);
+            matrices.pop();
+        }
+
         matrices.push();
         getContextModel().body.rotate(matrices);
         if (Gros.wings) {

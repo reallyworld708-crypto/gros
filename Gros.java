@@ -26,6 +26,7 @@ public class Gros implements ClientModInitializer {
     static boolean fps = false, coords = false;
     static boolean hits = false, streamer = false, sprint = false, respawn = false;
     static boolean friends = true, points = true;
+    static boolean pet = true, viewmodel = false;
 
     private static KeyBinding key(String name, int code) {
         return KeyBindingHelper.registerKeyBinding(new KeyBinding(name, InputUtil.Type.KEYSYM, code, "Gros"));

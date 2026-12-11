@@ -18,10 +18,12 @@ public class Menu extends Screen {
             new Option("Mask", () -> Gros.mask, () -> Gros.mask = !Gros.mask),
             new Option("Wings", () -> Gros.wings, () -> Gros.wings = !Gros.wings),
             new Option("Backpack", () -> Gros.backpack, () -> Gros.backpack = !Gros.backpack),
-            new Option("Cape", () -> Gros.cape, () -> Gros.cape = !Gros.cape)),
+            new Option("Cape", () -> Gros.cape, () -> Gros.cape = !Gros.cape),
+            new Option("Pet", () -> Gros.pet, () -> Gros.pet = !Gros.pet)),
         List.of(
             new Option("Fullbright", () -> Gros.bright, Gros::toggleBright),
-            new Option("Hit Particles", () -> Gros.hits, () -> Gros.hits = !Gros.hits)),
+            new Option("Hit Particles", () -> Gros.hits, () -> Gros.hits = !Gros.hits),
+            new Option("ViewModel", () -> Gros.viewmodel, () -> Gros.viewmodel = !Gros.viewmodel)),
         List.of(
             new Option("FPS", () -> Gros.fps, () -> Gros.fps = !Gros.fps),
             new Option("Coordinates", () -> Gros.coords, () -> Gros.coords = !Gros.coords),

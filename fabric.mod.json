@@ -4,6 +4,7 @@
   "version": "1.0.0",
   "name": "Gros",
   "environment": "client",
+  "mixins": ["gros.mixins.json"],
   "entrypoints": { "client": ["gros.Gros"] },
   "depends": { "minecraft": "1.21.4", "fabric-api": "*" }
 }

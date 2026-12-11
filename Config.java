@@ -38,13 +38,15 @@ public class Config {
         Gros.respawn = get("respawn", false);
         Gros.friends = get("friends", true);
         Gros.points = get("points", true);
+        Gros.pet = get("pet", true);
+        Gros.viewmodel = get("viewmodel", false);
     }
 
     static void save() {
         boolean[] v = {Gros.wings, Gros.backpack, Gros.mask, Gros.cape, Gros.bright, Gros.fps, Gros.coords,
-                Gros.hits, Gros.streamer, Gros.sprint, Gros.respawn, Gros.friends, Gros.points};
+                Gros.hits, Gros.streamer, Gros.sprint, Gros.respawn, Gros.friends, Gros.points, Gros.pet, Gros.viewmodel};
         String[] k = {"wings", "backpack", "mask", "cape", "bright", "fps", "coords",
-                "hits", "streamer", "sprint", "respawn", "friends", "points"};
+                "hits", "streamer", "sprint", "respawn", "friends", "points", "pet", "viewmodel"};
         for (int i = 0; i < k.length; i++) data.setProperty(k[i], String.valueOf(v[i]));
         try (Writer out = Files.newBufferedWriter(FILE, StandardCharsets.UTF_8)) {
             data.store(out, "Gros");

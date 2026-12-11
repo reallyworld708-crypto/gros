@@ -17,6 +17,20 @@ public class Commands {
     static boolean handle(String message) {
         String[] a = message.trim().split("\\s+");
         String root = a[0].toLowerCase();
+        if (root.equals(".vm")) {
+            try {
+                float x = Float.parseFloat(a[1]), y = Float.parseFloat(a[2]), z = Float.parseFloat(a[3]);
+                Config.data.setProperty("vmX", String.valueOf(x));
+                Config.data.setProperty("vmY", String.valueOf(y));
+                Config.data.setProperty("vmZ", String.valueOf(z));
+                Gros.viewmodel = true;
+                Config.save();
+                say("ViewModel: " + x + " " + y + " " + z);
+            } catch (RuntimeException e) {
+                say(".vm <x> <y> <z>, example: .vm 0.1 -0.1 -0.2");
+            }
+            return true;
+        }
         if (!root.equals(".cfg") && !root.equals(".friend")) return false;
         String action = a.length > 1 ? a[1].toLowerCase() : "";
         String arg = a.length > 2 ? a[2] : "";

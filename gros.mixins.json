@@ -1,0 +1,1 @@
+{"required":true,"package":"gros.mixin","compatibilityLevel":"JAVA_21","client":["HeldItemRendererMixin"],"injectors":{"defaultRequire":1}}
