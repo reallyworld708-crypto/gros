@@ -4,10 +4,8 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
-import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.KeyBinding;
-import net.minecraft.client.render.entity.PlayerEntityRenderer;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
@@ -22,11 +20,24 @@ import net.fabricmc.fabric.api.client.message.v1.ClientSendMessageEvents;
 import org.lwjgl.glfw.GLFW;
 
 public class Gros implements ClientModInitializer {
-    static boolean wings = true, backpack = true, mask = true, cape = false, bright = false;
+    static boolean bright = false;
     static boolean fps = false, coords = false;
     static boolean hits = false, streamer = false, sprint = false, respawn = false;
     static boolean friends = true, points = true;
-    static boolean pet = true, viewmodel = false;
+    static boolean viewmodel = false, hitboxes = false, pickup = true;
+    static boolean timeDay = false, jumpCircles = false, trails = false;
+    private static boolean wasGround = true;
+
+    static void toggleTime() {
+        timeDay = !timeDay;
+        MinecraftClient mc = MinecraftClient.getInstance();
+        if (!timeDay && mc.world != null) mc.world.setTime(mc.world.getTime(), mc.world.getTimeOfDay(), true);
+    }
+
+    static void toggleHitboxes() {
+        hitboxes = !hitboxes;
+        MinecraftClient.getInstance().getEntityRenderDispatcher().setRenderHitboxes(hitboxes);
+    }
 
     private static KeyBinding key(String name, int code) {
         return KeyBindingHelper.registerKeyBinding(new KeyBinding(name, InputUtil.Type.KEYSYM, code, "Gros"));
@@ -68,19 +79,26 @@ public class Gros implements ClientModInitializer {
         KeyBinding friend = key("Add friend", GLFW.GLFW_KEY_Y);
         KeyBinding event = key("Save event point", GLFW.GLFW_KEY_U);
         KeyBinding mine = key("Save mine point", GLFW.GLFW_KEY_I);
-        KeyBinding w = key("Wings", GLFW.GLFW_KEY_H);
-        KeyBinding b = key("Backpack", GLFW.GLFW_KEY_J);
-        KeyBinding m = key("Mask", GLFW.GLFW_KEY_K);
-        KeyBinding c = key("Cape", GLFW.GLFW_KEY_N);
         KeyBinding f = key("Fullbright", GLFW.GLFW_KEY_G);
 
         KeyBinding menu = key("Menu", GLFW.GLFW_KEY_RIGHT_SHIFT);
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            while (w.wasPressed()) wings = !wings;
-            while (b.wasPressed()) backpack = !backpack;
-            while (m.wasPressed()) mask = !mask;
-            while (c.wasPressed()) cape = !cape;
+            Extras.trackPickups(client);
+            if (client.world != null && client.player != null) {
+                if (timeDay) client.world.setTime(client.world.getTime(), 6000L, false);
+                var p = client.player;
+                if (jumpCircles && wasGround && !p.isOnGround() && p.getVelocity().y > 0) {
+                    for (int i = 0; i < 24; i++) {
+                        double a = i * Math.PI / 12;
+                        client.world.addParticle(ParticleTypes.CRIT, p.getX() + Math.cos(a) * 0.8, p.getY() + 0.05, p.getZ() + Math.sin(a) * 0.8, 0, 0.02, 0);
+                    }
+                }
+                wasGround = p.isOnGround();
+                if (trails && p.getVelocity().horizontalLengthSquared() > 0.001) {
+                    client.world.addParticle(ParticleTypes.END_ROD, p.getX(), p.getY() + 0.1, p.getZ(), 0, 0, 0);
+                }
+            }
             while (friend.wasPressed()) Extras.toggleFriend(client);
             while (event.wasPressed()) Extras.setPoint(client, "Event");
             while (mine.wasPressed()) Extras.setPoint(client, "Mine");
@@ -104,6 +122,7 @@ public class Gros implements ClientModInitializer {
             MinecraftClient mc = MinecraftClient.getInstance();
             if (mc.player == null || mc.options.hudHidden) return;
             Extras.draw(mc, context);
+            Extras.drawPickups(mc, context);
             if (fps) context.drawTextWithShadow(mc.textRenderer, "FPS: " + mc.getCurrentFps(), 4, 4, 0xFFFFFFFF);
             if (coords && !streamer) context.drawTextWithShadow(mc.textRenderer, "XYZ: " + mc.player.getBlockX() + " " + mc.player.getBlockY() + " " + mc.player.getBlockZ(), 4, 16, 0xFFFFFFFF);
         });
@@ -118,8 +137,5 @@ public class Gros implements ClientModInitializer {
             return ActionResult.PASS;
         });
 
-        LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
-            if (renderer instanceof PlayerEntityRenderer player) helper.register(new Cosmetics(player));
-        });
     }
 }

@@ -25,10 +25,6 @@ public class Config {
                 e.printStackTrace();
             }
         }
-        Gros.wings = get("wings", true);
-        Gros.backpack = get("backpack", true);
-        Gros.mask = get("mask", true);
-        Gros.cape = get("cape", false);
         Gros.bright = get("bright", false);
         Gros.fps = get("fps", false);
         Gros.coords = get("coords", false);
@@ -38,15 +34,17 @@ public class Config {
         Gros.respawn = get("respawn", false);
         Gros.friends = get("friends", true);
         Gros.points = get("points", true);
-        Gros.pet = get("pet", true);
         Gros.viewmodel = get("viewmodel", false);
+        Gros.pickup = get("pickup", true);
+        Gros.jumpCircles = get("jumpCircles", false);
+        Gros.trails = get("trails", false);
     }
 
     static void save() {
-        boolean[] v = {Gros.wings, Gros.backpack, Gros.mask, Gros.cape, Gros.bright, Gros.fps, Gros.coords,
-                Gros.hits, Gros.streamer, Gros.sprint, Gros.respawn, Gros.friends, Gros.points, Gros.pet, Gros.viewmodel};
-        String[] k = {"wings", "backpack", "mask", "cape", "bright", "fps", "coords",
-                "hits", "streamer", "sprint", "respawn", "friends", "points", "pet", "viewmodel"};
+        boolean[] v = {Gros.bright, Gros.fps, Gros.coords,
+                Gros.hits, Gros.streamer, Gros.sprint, Gros.respawn, Gros.friends, Gros.points, Gros.viewmodel, Gros.pickup, Gros.jumpCircles, Gros.trails};
+        String[] k = {"bright", "fps", "coords",
+                "hits", "streamer", "sprint", "respawn", "friends", "points", "viewmodel", "pickup", "jumpCircles", "trails"};
         for (int i = 0; i < k.length; i++) data.setProperty(k[i], String.valueOf(v[i]));
         try (Writer out = Files.newBufferedWriter(FILE, StandardCharsets.UTF_8)) {
             data.store(out, "Gros");

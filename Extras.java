@@ -35,6 +35,47 @@ public class Extras {
         mc.player.sendMessage(Text.literal(name + " saved"), true);
     }
 
+    private static final java.util.Map<String, Integer> last = new java.util.HashMap<>();
+    private static final java.util.List<String> log = new java.util.ArrayList<>();
+    private static final java.util.List<Long> logTime = new java.util.ArrayList<>();
+
+    static void trackPickups(MinecraftClient mc) {
+        if (mc.player == null) {
+            last.clear();
+            return;
+        }
+        java.util.Map<String, Integer> now = new java.util.HashMap<>();
+        var inv = mc.player.getInventory();
+        for (int i = 0; i < inv.size(); i++) {
+            var stack = inv.getStack(i);
+            if (!stack.isEmpty()) now.merge(stack.getName().getString(), stack.getCount(), Integer::sum);
+        }
+        if (!last.isEmpty() || mc.player.age > 40) {
+            for (var e : now.entrySet()) {
+                int diff = e.getValue() - last.getOrDefault(e.getKey(), 0);
+                if (diff > 0 && !last.isEmpty()) {
+                    log.add("+" + diff + " " + e.getKey());
+                    logTime.add(System.currentTimeMillis());
+                }
+            }
+        }
+        last.clear();
+        last.putAll(now);
+        while (!logTime.isEmpty() && (System.currentTimeMillis() - logTime.get(0) > 5000 || log.size() > 6)) {
+            log.remove(0);
+            logTime.remove(0);
+        }
+    }
+
+    static void drawPickups(MinecraftClient mc, DrawContext context) {
+        if (!Gros.pickup || Gros.streamer) return;
+        int y = 80;
+        for (String line : log) {
+            context.drawTextWithShadow(mc.textRenderer, line, 4, y, 0xFFB5FFB5);
+            y += 11;
+        }
+    }
+
     static void draw(MinecraftClient mc, DrawContext context) {
         int y = 28;
         if (Gros.points && !Gros.streamer) {
